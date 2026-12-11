@@ -3,14 +3,14 @@ namespace App\Http\Controllers;
 
 use App\TimeEntry;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
+use App\Http\Requests\ReportRequest;
 
 class ReportsController extends Controller
 {
-    public function index(Request $r)
+    public function index(ReportRequest $r)
     {
-        $from = Carbon::parse($r->query('from', Carbon::now()))->startOfDay();
-        $to   = Carbon::parse($r->query('to', Carbon::now()))->endOfDay();
+        $from = Carbon::createFromFormat('!'.config('app.date_format'), $r->query('from', date(config('app.date_format'))))->startOfDay();
+        $to   = Carbon::createFromFormat('!'.config('app.date_format'), $r->query('to', date(config('app.date_format'))))->endOfDay();
 
         $projects = TimeEntry::visibleTo(\Auth::user())->with('project')
             ->whereBetween('start_time', [$from, $to])
