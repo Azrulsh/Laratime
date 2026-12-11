@@ -14,7 +14,8 @@ class ReportsController extends Controller
         $from = Carbon::createFromFormat($format, $request->query('from', date(config('app.date_format'))))->startOfDay();
         $to = Carbon::createFromFormat($format, $request->query('to', date(config('app.date_format'))))->endOfDay();
         $entries = TimeEntry::visibleTo($request->user())->with(['project', 'work_type'])
-            ->whereBetween('start_time', [$from, $to])->get();
+            ->where('start_time', '<', $to->copy()->addSecond())
+            ->where('end_time', '>', $from)->get();
 
         $projects_time = [];
         $work_type_time = [];
@@ -30,7 +31,7 @@ class ReportsController extends Controller
             } catch (\InvalidArgumentException $exception) {
                 continue;
             }
-            $seconds = $begin->diffInSeconds($finish, false);
+            $seconds = \App\Support\ReportInterval::seconds($begin, $finish, $from, $to->copy()->addSecond());
             if ($seconds <= 0) {
                 continue;
             }
