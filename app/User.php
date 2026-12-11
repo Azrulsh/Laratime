@@ -19,7 +19,9 @@ class User extends Authenticatable
 {
     use SoftDeletes;
 
-    protected $fillable = ['name', 'email', 'password', 'remember_token', 'role_id'];
+    protected $fillable = ['name', 'email', 'password', 'role_id'];
+
+    protected $hidden = ['password', 'remember_token'];
 
     public function isAdministrator()
     {

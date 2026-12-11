@@ -28,10 +28,6 @@
                             <th>Role</th>
                             <td>{{ $user->role->title or '' }}</td>
                         </tr>
-                        <tr>
-                            <th>Remember token</th>
-                            <td>{{ $user->remember_token }}</td>
-                        </tr>
                     </table>
                 </div>
             </div>
