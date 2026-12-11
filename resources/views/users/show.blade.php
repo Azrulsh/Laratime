@@ -26,7 +26,7 @@
                         </tr>
                         <tr>
                             <th>Role</th>
-                            <td>{{ $user->role->title or '' }}</td>
+                            <td>{{ $user->role?->title ?? '' }}</td>
                         </tr>
                     </table>
                 </div>

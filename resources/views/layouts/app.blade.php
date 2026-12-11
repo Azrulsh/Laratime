@@ -57,9 +57,9 @@
         <i class="fa fa-arrow-up"></i>
     </div>
 
-    {!! Form::open(['route' => 'auth.logout', 'style' => 'display:none;', 'id' => 'logout']) !!}
+    <form method="POST" action="{{ route('logout') }}" style="display:none" id="logout">@csrf
         <button type="submit">Logout</button>
-    {!! Form::close() !!}
+    </form>
 
     @include('partials.javascripts')
 </body>

@@ -2,40 +2,20 @@
 
 namespace App\Observers;
 
-use Auth;
 use App\UserAction;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class UserActionsObserver
 {
-    public function saved($model)
-    {
-        if ($model->wasRecentlyCreated == true) {
-            // Data was just created
-            $action = 'created';
-        } else {
-            // Data was updated
-            $action = 'updated';
-        }
-        if (Auth::check()) {
-            UserAction::create([
-                'user_id'      => Auth::user()->id,
-                'action'       => $action,
-                'action_model' => $model->getTable(),
-                'action_id'    => $model->id
-            ]);
-        }
-    }
+    public function created(Model $model): void { $this->record($model, 'created'); }
+    public function updated(Model $model): void { $this->record($model, 'updated'); }
+    public function deleted(Model $model): void { $this->record($model, 'deleted'); }
 
-
-    public function deleting($model)
+    private function record(Model $model, string $action): void
     {
         if (Auth::check()) {
-            UserAction::create([
-                'user_id'      => Auth::user()->id,
-                'action'       => 'deleted',
-                'action_model' => $model->getTable(),
-                'action_id'    => $model->id
-            ]);
+            UserAction::create(['user_id' => Auth::id(), 'action' => $action, 'action_model' => $model->getTable(), 'action_id' => $model->getKey()]);
         }
     }
 }

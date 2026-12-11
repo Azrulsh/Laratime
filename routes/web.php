@@ -1,34 +1,36 @@
 <?php
-Route::get('/', function () {
-    return redirect('/home');
+
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProjectsController;
+use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\RolesController;
+use App\Http\Controllers\TimeEntriesController;
+use App\Http\Controllers\UserActionsController;
+use App\Http\Controllers\UsersController;
+use App\Http\Controllers\WorkTypesController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/home');
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('login', [LoginController::class, 'login']);
+    Route::get('password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
-// Authentication Routes...
-$this->get('login', 'Auth\LoginController@showLoginForm')->name('auth.login');
-$this->post('login', 'Auth\LoginController@login')->name('auth.login');
-$this->post('logout', 'Auth\LoginController@logout')->name('auth.logout');
-
-// Accounts are provisioned by administrators; public registration is disabled.
-
-// Password Reset Routes...
-$this->get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('auth.password.reset');
-$this->post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('auth.password.reset');
-$this->get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('auth.password.email');
-$this->post('password/reset', 'Auth\ResetPasswordController@reset')->name('auth.password.reset');
-
-
-Route::group(['middleware' => 'auth'], function () {
-    Route::get('/home', 'HomeController@index');
-    Route::resource('roles', 'RolesController');
-    Route::post('roles_mass_destroy', ['uses' => 'RolesController@massDestroy', 'as' => 'roles.mass_destroy']);
-    Route::resource('users', 'UsersController');
-    Route::post('users_mass_destroy', ['uses' => 'UsersController@massDestroy', 'as' => 'users.mass_destroy']);
-    Route::resource('user_actions', 'UserActionsController', ['only' => ['index']]);
-    Route::resource('projects', 'ProjectsController');
-    Route::post('projects_mass_destroy', ['uses' => 'ProjectsController@massDestroy', 'as' => 'projects.mass_destroy']);
-    Route::resource('work_types', 'WorkTypesController');
-    Route::post('work_types_mass_destroy', ['uses' => 'WorkTypesController@massDestroy', 'as' => 'work_types.mass_destroy']);
-    Route::resource('time_entries', 'TimeEntriesController');
-    Route::post('time_entries_mass_destroy', ['uses' => 'TimeEntriesController@massDestroy', 'as' => 'time_entries.mass_destroy']);
-    Route::resource('reports', 'ReportsController', ['only' => ['index']]);
+// Public registration remains disabled; administrators provision accounts.
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('home', [HomeController::class, 'index'])->name('home');
+    foreach (['roles' => RolesController::class, 'users' => UsersController::class, 'projects' => ProjectsController::class, 'work_types' => WorkTypesController::class, 'time_entries' => TimeEntriesController::class] as $resource => $controller) {
+        Route::resource($resource, $controller);
+        Route::post($resource.'_mass_destroy', [$controller, 'massDestroy'])->name($resource.'.mass_destroy');
+    }
+    Route::resource('user_actions', UserActionsController::class)->only('index');
+    Route::resource('reports', ReportsController::class)->only('index');
 });

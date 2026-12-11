@@ -25,7 +25,7 @@ class UpdateUsersRequest extends FormRequest
         return [
             'password' => 'sometimes|nullable|string|min:8|max:72',
             'name'    => 'bail|required|string|max:255',
-            'email'   => 'bail|required|string|email|max:255|unique:users,email,'.$this->route('user'),
+            'email'   => 'bail|required|string|email|max:255|unique:users,email,'.(int) $this->route('user'),
             'role_id' => 'bail|required|integer|exists:roles,id,deleted_at,NULL',
         ];
     }

@@ -1,27 +1,19 @@
-# LaraTime: Laravel 5.3 based system for freelancers to manage their work time
+# LaraTime
 
-It is a demo project for demonstrating what can be generated with [QuickAdminPanel]tool.
-LaraTime is all generated with __QuickAdmin__ except for custom code for __Reports__ functionality.
+A Laravel 13 application for tracking time by project and work type, with reports and administrator-managed accounts.
 
+Requires PHP 8.4.1+, Composer 2, a supported MySQL server, and GD/Fileinfo. Tests use SQLite in memory. The interface serves existing Bootstrap assets directly and does not require a frontend build.
 
-demo - https://youtu.be/1f9xvRfXPKI
+See [setup](docs/setup.md), [upgrade notes](docs/laravel-13-upgrade.md), [access rules](docs/access-control.md) and [timekeeping](docs/timekeeping.md).
 
+```sh
+composer install
+# Configure .env; preserve APP_KEY and back up the database for existing installations.
+php artisan optimize:clear
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8081
+```
 
+Run `composer test`, `npm run check:js` and `composer audit` for verification. Public registration is disabled; administrators provision accounts. Demo seeding is optional and repeatable. Configure a new administrator password before using it.
 
-
-## How to use
-
-- Clone the repository with __git clone__
-- Copy __.env.example__ file to __.env__
-- Edit credentials in your __.env__ file
-- Run __composer install__
-- Run __php artisan key:generate__
-- Run __php artisan migrate --seed__ (it has some seeded data for your testing)
-- That's it: launch the main URL and login with default credentials __admin@admin.com__ - __password__
-
-## License
-
-Basically, feel free to use and re-use any way you want.
-
----
-
+Originally generated as a QuickAdminPanel demo. The Laravel 5.3 version with the thirty-issue repair history remains on branch `fix/laratime-30-issues`.

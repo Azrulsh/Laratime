@@ -1,5 +1,9 @@
 <?php
 
+namespace Database\Seeders;
+
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Illuminate\Database\Seeder;
 
 class UserSeed extends Seeder

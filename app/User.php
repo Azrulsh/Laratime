@@ -17,7 +17,7 @@ use Hash;
 */
 class User extends Authenticatable
 {
-    use SoftDeletes;
+    use SoftDeletes, \Illuminate\Notifications\Notifiable, \Illuminate\Database\Eloquent\Factories\HasFactory;
 
     protected $fillable = ['name', 'email', 'password', 'role_id'];
 
@@ -26,13 +26,6 @@ class User extends Authenticatable
     public function isAdministrator()
     {
         return (int) $this->role_id === 1 && $this->role()->whereNull('deleted_at')->exists();
-    }
-
-    public static function boot()
-    {
-        parent::boot();
-
-        User::observe(new \App\Observers\UserActionsObserver);
     }
 
     /**

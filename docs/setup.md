@@ -1,15 +1,29 @@
-# Local setup
+# LaraTime on Laravel 13
 
-Use PHP 7.1 for this legacy Laravel 5.3 application. Use a separate local environment. Point the web server document root at `public`, not the repository root (which includes configuration and a database dump).
+This branch runs Laravel 13 on PHP 8.4.1 or newer within PHP 8.x. PHP 8.4.27 was used for verification. Composer 2 and the standard Laravel extensions are required, plus GD and Fileinfo for image uploads and PDO SQLite for tests.
 
-1. Copy `.env.example` to `.env`. Configure database credentials, APP_URL and APP_TIMEZONE. Choose SEED_ADMIN_EMAIL and a new SEED_ADMIN_PASSWORD before first seeding. The defaults are local demo credentials only.
-2. Create an empty MySQL database named laratime (utf8/utf8_unicode_ci matches the current database configuration).
-3. Run `composer install`, then `php artisan key:generate` and `php artisan config:clear` using PHP 7.1.
-4. Run `php artisan migrate`, then `php artisan db:seed` for demo data. Seeding again retains existing accounts/passwords and does not duplicate the same samples.
-5. Log in with the seed administrator account. Public registration is disabled. Create other accounts through Users.
+## Existing installations
 
-For existing installations, back up the database before `php artisan migrate`. The owner migration leaves old records unassigned and visible only to administrators. Assign their owners explicitly. The email migration stops if duplicate emails exist, including deleted accounts; resolve duplicates without blindly deleting accounts and rerun it. Do not import `id_time.sql` over an already migrated database.
+1. Back up the database and `.env`. Keep the existing `APP_KEY` so encrypted application data can still be decrypted.
+2. Select branch `upgrade/laravel-13` and run `composer install` with PHP 8.4. Check `php -v` and `composer check-platform-reqs`. Apache must use the same supported PHP generation as the command line.
+3. Keep existing DB credentials and APP_TIMEZONE. Review `.env.example`: `CACHE_STORE` replaces `CACHE_DRIVER`, `QUEUE_CONNECTION` replaces `QUEUE_DRIVER`, and `MAIL_MAILER` replaces `MAIL_DRIVER`. Local defaults are file cache, file sessions, synchronous jobs and log mail.
+4. Run `php artisan optimize:clear`, then inspect `php artisan migrate:status`. After the backup, run `php artisan migrate` for any pending migrations. Do not use `migrate:fresh`, `migrate:reset` or import the sample SQL over existing data.
+5. Serve the `public` directory. For local development, `php artisan serve --host=127.0.0.1 --port=8081` serves it at http://127.0.0.1:8081. Keep APP_URL consistent with the URL used.
 
-The repeatable seeder resolves relationships by names and the configured administrator email; it does not assume project, work type or user IDs. Administrator role ID 1 is reserved by this legacy application. Seeding refuses to restore deleted admin accounts/roles or promote an existing ordinary user automatically.
+Migration filenames and existing tables, including `password_resets`, are preserved. New ownership columns leave legacy records unassigned and visible to administrators only. Assign ownership deliberately. Duplicate user emails stop the unique-index migration without deleting any accounts; resolve duplicates (including soft-deleted accounts) before retrying.
 
-Tests use SQLite in memory and never the configured MySQL database. Run `php vendor/phpunit/phpunit/phpunit` with PHP 7.1.
+The upgraded application uses a distinct session cookie by default. Users should sign in again after switching framework versions. Do not rotate APP_KEY as part of the upgrade.
+
+## Fresh local installation
+
+Copy `.env.example` to `.env`, configure an empty database and your timezone, run `composer install`, `php artisan key:generate`, and `php artisan migrate`. For demo data, choose SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD before `php artisan db:seed`. Repeated seeding retains account passwords and does not duplicate its samples. Public registration stays disabled; administrators create accounts through Users.
+
+## Checks
+
+`composer test` runs PHPUnit 12 with SQLite in memory. The test configuration forces this connection and never runs migrations on the application's MySQL database. `npm run check:js` checks the existing browser script; no frontend build or Node package installation is required because this application serves static CSS/JS and CDN assets.
+
+`composer check` verifies config, route and Blade compilation. Run `php artisan optimize:clear` afterward to remove generated caches during local development. `composer audit` checks installed dependencies for known advisories.
+
+## Switching back
+
+The previous application remains on `fix/laratime-30-issues`. Git does not version the ignored vendor directory or `.env`: switching branches requires reinstalling dependencies with the PHP version appropriate to that branch. A database backup is the rollback path for applied schema/data changes; changing branches does not undo database migrations.

@@ -20,8 +20,8 @@ class ReportsController extends Controller
         $projects_time = [];
         $work_type_time = [];
         foreach ($entries as $entry) {
-            $start = $entry->getOriginal('start_time');
-            $end = $entry->getOriginal('end_time');
+            $start = $entry->getRawOriginal('start_time');
+            $end = $entry->getRawOriginal('end_time');
             if (!$start || !$end || substr($start, 0, 4) === '0000' || substr($end, 0, 4) === '0000') {
                 continue;
             }

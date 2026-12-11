@@ -28,13 +28,9 @@
                             <tr data-entry-id="{{ $role->id }}">
                                 <td></td>
                                 <td>{{ $role->title }}</td>
-                                <td><a href="{{ route('roles.show',[$role->id]) }}" class="btn btn-xs btn-primary">View</a><a href="{{ route('roles.edit',[$role->id]) }}" class="btn btn-xs btn-info">Edit</a>{!! Form::open(array(
-                'style' => 'display: inline-block;',
-                'method' => 'DELETE',
-                'onsubmit' => "return confirm('".trans("Are you sure?")."');",
-                'route' => ['roles.destroy', $role->id])) !!}
-    {!! Form::submit('Delete', array('class' => 'btn btn-xs btn-danger')) !!}
-    {!! Form::close() !!}</td>
+                                <td><a href="{{ route('roles.show',[$role->id]) }}" class="btn btn-xs btn-primary">View</a><a href="{{ route('roles.edit',[$role->id]) }}" class="btn btn-xs btn-info">Edit</a><form method="POST" action="{{ route('roles.destroy', $role->id) }}" style="display:inline-block" onsubmit="return confirm('Are you sure?')">@csrf @method('DELETE')
+    <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+    </form></td>
                             </tr>
                         @endforeach
                     @else

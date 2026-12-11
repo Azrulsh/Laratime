@@ -5,3 +5,9 @@
 Homestead.json
 Homestead.yaml
 .env
+
+/.phpunit.cache
+/.phpunit.result.cache
+/public/uploads
+/database/*.sqlite*
+/bootstrap/cache/*.php

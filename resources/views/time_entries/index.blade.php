@@ -30,17 +30,13 @@
                         @foreach ($time_entries as $time_entry)
                             <tr data-entry-id="{{ $time_entry->id }}">
                                 <td></td>
-                                <td>{{ $time_entry->project->name or '' }}</td>
-                                <td>{{ $time_entry->work_type->name or '' }}</td>
+                                <td>{{ $time_entry->project?->name ?? '' }}</td>
+                                <td>{{ $time_entry->work_type?->name ?? '' }}</td>
                                 <td>{{ $time_entry->start_time }}</td>
                                 <td>{{ $time_entry->end_time }}</td>
-                                <td><a href="{{ route('time_entries.show',[$time_entry->id]) }}" class="btn btn-xs btn-primary">View</a><a href="{{ route('time_entries.edit',[$time_entry->id]) }}" class="btn btn-xs btn-info">Edit</a>{!! Form::open(array(
-                'style' => 'display: inline-block;',
-                'method' => 'DELETE',
-                'onsubmit' => "return confirm('".trans("Are you sure?")."');",
-                'route' => ['time_entries.destroy', $time_entry->id])) !!}
-    {!! Form::submit('Delete', array('class' => 'btn btn-xs btn-danger')) !!}
-    {!! Form::close() !!}</td>
+                                <td><a href="{{ route('time_entries.show',[$time_entry->id]) }}" class="btn btn-xs btn-primary">View</a><a href="{{ route('time_entries.edit',[$time_entry->id]) }}" class="btn btn-xs btn-info">Edit</a><form method="POST" action="{{ route('time_entries.destroy', $time_entry->id) }}" style="display:inline-block" onsubmit="return confirm('Are you sure?')">@csrf @method('DELETE')
+    <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+    </form></td>
                             </tr>
                         @endforeach
                     @else

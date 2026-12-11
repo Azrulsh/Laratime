@@ -20,13 +20,6 @@ class TimeEntry extends Model
 
     protected $fillable = ['start_time', 'end_time', 'project_id', 'work_type_id'];
 
-    public static function boot()
-    {
-        parent::boot();
-
-        TimeEntry::observe(new \App\Observers\UserActionsObserver);
-    }
-
     /**
      * Set to null if empty
      * @param $input

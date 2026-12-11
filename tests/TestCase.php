@@ -1,20 +1,36 @@
 <?php
 
-abstract class TestCase extends Illuminate\Foundation\Testing\TestCase
+namespace Tests;
+
+use App;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Route;
+use RuntimeException;
+
+abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase
 {
+    protected $response;
+
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        return $this->response = parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+    }
+
     protected $baseUrl = 'http://localhost';
 
     public function createApplication()
     {
-        $app = require __DIR__.'/../bootstrap/app.php';
-        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        $app = parent::createApplication();
         $app['config']->set('database.default', 'sqlite');
         $app['config']->set('database.connections.sqlite', [
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]);
         $app['config']->set('session.driver', 'array');
         $app['config']->set('cache.default', 'array');
-        $app['config']->set('mail.driver', 'log');
+        $app['config']->set('mail.default', 'log');
         $app['config']->set('app.debug', false);
         $app['config']->set('app.timezone', 'UTC');
         date_default_timezone_set('UTC');
@@ -22,7 +38,7 @@ abstract class TestCase extends Illuminate\Foundation\Testing\TestCase
         return $app;
     }
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->artisan('migrate', ['--database' => 'sqlite', '--force' => true]);

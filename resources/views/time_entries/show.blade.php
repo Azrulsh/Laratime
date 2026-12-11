@@ -14,11 +14,11 @@
                     <table class="table table-bordered table-striped">
                         <tr>
                             <th>Project</th>
-                            <td>{{ $time_entry->project->name or '' }}</td>
+                            <td>{{ $time_entry->project?->name ?? '' }}</td>
                         </tr>
                         <tr>
                             <th>Work type</th>
-                            <td>{{ $time_entry->work_type->name or '' }}</td>
+                            <td>{{ $time_entry->work_type?->name ?? '' }}</td>
                         </tr>
                         <tr>
                             <th>Start time</th>

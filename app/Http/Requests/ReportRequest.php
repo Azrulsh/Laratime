@@ -13,7 +13,7 @@ class ReportRequest extends FormRequest
         return $this->user() !== null;
     }
 
-    protected function validationData()
+    public function validationData()
     {
         return array_merge(['from' => date(config('app.date_format')), 'to' => date(config('app.date_format'))], $this->all());
     }

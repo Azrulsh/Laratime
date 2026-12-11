@@ -3,30 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 
 class ForgotPasswordController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Password Reset Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller is responsible for handling password reset emails and
-    | includes a trait which assists in sending these notifications from
-    | your application to your users. Feel free to explore this trait.
-    |
-    */
+    public function showLinkRequestForm() { return view('auth.passwords.email'); }
 
-    use SendsPasswordResetEmails;
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function sendResetLinkEmail(Request $request)
     {
-        $this->middleware('guest');
+        $request->validate(['email' => 'required|string|email']);
+        Password::sendResetLink($request->only('email'));
+
+        // Avoid revealing whether an email address belongs to an account.
+        return back()->with('status', 'If this account exists, a password reset link has been sent.');
     }
 }

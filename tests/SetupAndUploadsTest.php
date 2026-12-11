@@ -1,5 +1,15 @@
 <?php
 
+namespace Tests;
+
+use App;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Route;
+use RuntimeException;
+
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +49,7 @@ class SetupAndUploadsTest extends TestCase
         $temporary = tempnam(sys_get_temp_dir(), 'laratime-test-');
         file_put_contents($temporary, '<?php echo "not an image";');
         try {
-            $file = new UploadedFile($temporary, 'script.php', 'application/x-httpd-php', filesize($temporary), UPLOAD_ERR_OK, true);
+            $file = new UploadedFile($temporary, 'script.php', 'application/x-httpd-php', UPLOAD_ERR_OK, true);
             $request = Request::create('/', 'POST', [], [], ['photo' => $file]);
             try {
                 $helper->saveFiles($request);
@@ -62,11 +72,11 @@ class SetupAndUploadsTest extends TestCase
         $created = [];
         try {
             for ($i = 0; $i < 2; $i++) {
-                $file = new UploadedFile($temporary, 'same-client-name.png', 'image/png', filesize($temporary), UPLOAD_ERR_OK, true);
+                $file = new UploadedFile($temporary, 'same-client-name.png', 'image/png', UPLOAD_ERR_OK, true);
                 $request = Request::create('/', 'POST', ['photo_max_width' => 100, 'photo_max_height' => 100], [], ['photo' => $file]);
                 $result = $helper->saveFiles($request);
                 $filename = $result->input('photo');
-                $this->assertRegExp('/^[a-f0-9]{32}\.png$/', $filename);
+                $this->assertMatchesRegularExpression('/^[a-f0-9]{32}\.png$/', $filename);
                 $path = public_path('uploads/'.$filename);
                 $thumbnail = public_path('uploads/thumb/'.$filename);
                 $created[] = $path;

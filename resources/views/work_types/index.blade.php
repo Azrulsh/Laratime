@@ -31,13 +31,9 @@
                                 <td>
                                     <a href="{{ route('work_types.show',[$work_type->id]) }}" class="btn btn-xs btn-primary">View</a>
                                     <a href="{{ route('work_types.edit',[$work_type->id]) }}" class="btn btn-xs btn-info">Edit</a>
-                                    {!! Form::open(array(
-                                        'style' => 'display: inline-block;',
-                                        'method' => 'DELETE',
-                                        'onsubmit' => "return confirm('".trans("Are you sure?")."');",
-                                        'route' => ['work_types.destroy', $work_type->id])) !!}
-                                    {!! Form::submit('Delete', array('class' => 'btn btn-xs btn-danger')) !!}
-                                    {!! Form::close() !!}
+                                    <form method="POST" action="{{ route('work_types.destroy', $work_type->id) }}" style="display:inline-block" onsubmit="return confirm('Are you sure?')">@csrf @method('DELETE')
+                                    <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                                    </form>
                                 </td>
                             </tr>
                         @endforeach

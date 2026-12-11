@@ -16,10 +16,4 @@ class Project extends Model
 
     protected $fillable = ['name'];
 
-    public static function boot()
-    {
-        parent::boot();
-
-        Project::observe(new \App\Observers\UserActionsObserver);
-    }
 }

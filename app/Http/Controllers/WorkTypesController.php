@@ -29,7 +29,7 @@ class WorkTypesController extends Controller
      */
     public function create()
     {
-        return view('work_types.create', compact(''));
+        return view('work_types.create');
     }
 
     /**

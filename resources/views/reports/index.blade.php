@@ -3,22 +3,22 @@
 @section('content')
     <h3 class="page-title">Reports</h3>
 
-    {!! Form::open(['method' => 'get']) !!}
+    <form method="GET" action="{{ route('reports.index') }}">
         <div class="row">
             <div class="col-xs-2 col-md-2 form-group">
-                {!! Form::label('from','From',['class' => 'control-label']) !!}
-                {!! Form::text('from', old('from', Request::get('from', date(config('app.date_format')))), ['class' => 'form-control date', 'placeholder' => '']) !!}
+                <label for="from" class="control-label">From</label>
+                <input type="text" id="from" name="from" class="form-control date" value="{{ request('from', date(config('app.date_format'))) }}">
             </div>
             <div class="col-xs-2 col-md-2 form-group">
-                {!! Form::label('to','To',['class' => 'control-label']) !!}
-                {!! Form::text('to', old('to', Request::get('to', date(config('app.date_format')))), ['class' => 'form-control date', 'placeholder' => '']) !!}
+                <label for="to" class="control-label">To</label>
+                <input type="text" id="to" name="to" class="form-control date" value="{{ request('to', date(config('app.date_format'))) }}">
             </div>
             <div class="col-xs-4">
                 <label class="control-label">&nbsp;</label><br>
-                {!! Form::submit('Select month',['class' => 'btn btn-primary']) !!}
+                <button type="submit" class="btn btn-primary">Select dates</button>
             </div>
         </div>
-    {!! Form::close() !!}
+    </form>
     <div class="panel panel-default">
         <div class="panel-heading">
             Report

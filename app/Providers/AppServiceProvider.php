@@ -2,27 +2,17 @@
 
 namespace App\Providers;
 
+use App\Observers\UserActionsObserver;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Bootstrap any application services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
-        //
-    }
-
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
-    public function register()
-    {
-        //
+        Paginator::defaultView('pagination.bootstrap3');
+        foreach ([\App\User::class, \App\Role::class, \App\Project::class, \App\WorkType::class, \App\TimeEntry::class] as $model) {
+            $model::observe(UserActionsObserver::class);
+        }
     }
 }

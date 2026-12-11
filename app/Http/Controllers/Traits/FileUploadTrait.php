@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Traits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 trait FileUploadTrait
 {
@@ -44,16 +45,12 @@ trait FileUploadTrait
                 $filename = bin2hex(random_bytes(16)).'.png';
                 $width = (int) $request->input($key.'_max_width', 4096);
                 $height = (int) $request->input($key.'_max_height', 4096);
-                $image = Image::make($file)->orientate();
-                $image->resize($width, $height, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                });
+                $image = (new ImageManager(new Driver))->read($file->getRealPath());
+                $image->scaleDown(width: $width, height: $height);
                 $written[] = $directory.'/'.$filename;
-                $image->save($directory.'/'.$filename, 90, 'png');
+                $image->toPng()->save($directory.'/'.$filename);
                 $written[] = $directory.'/thumb/'.$filename;
-                $image->fit(50, 50)->save($directory.'/thumb/'.$filename, 90, 'png');
-                $image->destroy();
+                $image->cover(50, 50)->toPng()->save($directory.'/thumb/'.$filename);
                 $result->files->remove($key);
                 $result->request->set($key, $filename);
             }

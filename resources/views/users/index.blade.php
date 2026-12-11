@@ -31,14 +31,10 @@
                                 <td></td>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $user->email }}</td>
-                                <td>{{ $user->role->title or '' }}</td>
-                                <td><a href="{{ route('users.show',[$user->id]) }}" class="btn btn-xs btn-primary">View</a><a href="{{ route('users.edit',[$user->id]) }}" class="btn btn-xs btn-info">Edit</a>{!! Form::open(array(
-                'style' => 'display: inline-block;',
-                'method' => 'DELETE',
-                'onsubmit' => "return confirm('".trans("Are you sure?")."');",
-                'route' => ['users.destroy', $user->id])) !!}
-    {!! Form::submit('Delete', array('class' => 'btn btn-xs btn-danger')) !!}
-    {!! Form::close() !!}</td>
+                                <td>{{ $user->role?->title ?? '' }}</td>
+                                <td><a href="{{ route('users.show',[$user->id]) }}" class="btn btn-xs btn-primary">View</a><a href="{{ route('users.edit',[$user->id]) }}" class="btn btn-xs btn-info">Edit</a><form method="POST" action="{{ route('users.destroy', $user->id) }}" style="display:inline-block" onsubmit="return confirm('Are you sure?')">@csrf @method('DELETE')
+    <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+    </form></td>
                             </tr>
                         @endforeach
                     @else

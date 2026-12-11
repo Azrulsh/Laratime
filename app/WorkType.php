@@ -16,10 +16,4 @@ class WorkType extends Model
 
     protected $fillable = ['name'];
 
-    public static function boot()
-    {
-        parent::boot();
-
-        WorkType::observe(new \App\Observers\UserActionsObserver);
-    }
 }
