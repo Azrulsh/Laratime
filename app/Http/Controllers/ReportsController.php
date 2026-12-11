@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\TimeEntry;
@@ -7,53 +8,45 @@ use App\Http\Requests\ReportRequest;
 
 class ReportsController extends Controller
 {
-    public function index(ReportRequest $r)
+    public function index(ReportRequest $request)
     {
-        $from = Carbon::createFromFormat('!'.config('app.date_format'), $r->query('from', date(config('app.date_format'))))->startOfDay();
-        $to   = Carbon::createFromFormat('!'.config('app.date_format'), $r->query('to', date(config('app.date_format'))))->endOfDay();
-
-        $projects = TimeEntry::visibleTo(\Auth::user())->with('project')
-            ->whereBetween('start_time', [$from, $to])
-            ->get()
-        ;
-
-        $work_types = TimeEntry::visibleTo(\Auth::user())->with('work_type')
-            ->whereBetween('start_time', [$from, $to])
-            ->get()
-        ;
+        $format = '!'.config('app.date_format');
+        $from = Carbon::createFromFormat($format, $request->query('from', date(config('app.date_format'))))->startOfDay();
+        $to = Carbon::createFromFormat($format, $request->query('to', date(config('app.date_format'))))->endOfDay();
+        $entries = TimeEntry::visibleTo($request->user())->with(['project', 'work_type'])
+            ->whereBetween('start_time', [$from, $to])->get();
 
         $projects_time = [];
-        foreach ($projects as $project) {
-            $begin = Carbon::parse($project->start_time, config('app.timezone'));
-            $end   = Carbon::parse($project->end_time, config('app.timezone'));
-            if (!isset($projects_time[$project->project->id])) {
-                $projects_time[$project->project->id] = [
-                    'name' => $project->project->name,
-                    'time' => $begin->diffInSeconds($end),
-                ];
-            } else {
-                $projects_time[$project->project->id]['time'] += $begin->diffInSeconds($end);
-            }
-        }
-
         $work_type_time = [];
-        foreach ($work_types as $work_type) {
-            $begin = Carbon::parse($work_type->start_time, config('app.timezone'));
-            $end   = Carbon::parse($work_type->end_time, config('app.timezone'));
-            $diff  = $begin->diffInSeconds($end);
-            if (!isset($work_type_time[$work_type->work_type->id])) {
-                $work_type_time[$work_type->work_type->id] = [
-                    'name' => $work_type->work_type->name,
-                    'time' => $begin->diffInSeconds($end),
-                ];
-            } else {
-                $work_type_time[$work_type->work_type->id]['time'] += $begin->diffInSeconds($end);
+        foreach ($entries as $entry) {
+            $start = $entry->getOriginal('start_time');
+            $end = $entry->getOriginal('end_time');
+            if (!$start || !$end || substr($start, 0, 4) === '0000' || substr($end, 0, 4) === '0000') {
+                continue;
             }
+            try {
+                $begin = Carbon::createFromFormat('Y-m-d H:i:s', $start, config('app.timezone'));
+                $finish = Carbon::createFromFormat('Y-m-d H:i:s', $end, config('app.timezone'));
+            } catch (\InvalidArgumentException $exception) {
+                continue;
+            }
+            $seconds = $begin->diffInSeconds($finish, false);
+            if ($seconds <= 0) {
+                continue;
+            }
+            $this->addTime($projects_time, $entry->project, 'Unassigned project', $seconds);
+            $this->addTime($work_type_time, $entry->work_type, 'Unassigned work type', $seconds);
         }
 
-        return view('reports.index', compact(
-            'projects_time',
-            'work_type_time'
-        ));
+        return view('reports.index', compact('projects_time', 'work_type_time'));
+    }
+
+    private function addTime(array &$groups, $relation, $fallback, $seconds)
+    {
+        $key = $relation ? $relation->id : 'unassigned';
+        if (!isset($groups[$key])) {
+            $groups[$key] = ['name' => $relation ? $relation->name : $fallback, 'time' => 0];
+        }
+        $groups[$key]['time'] += $seconds;
     }
 }
