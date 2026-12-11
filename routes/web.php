@@ -30,6 +30,5 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('work_types_mass_destroy', ['uses' => 'WorkTypesController@massDestroy', 'as' => 'work_types.mass_destroy']);
     Route::resource('time_entries', 'TimeEntriesController');
     Route::post('time_entries_mass_destroy', ['uses' => 'TimeEntriesController@massDestroy', 'as' => 'time_entries.mass_destroy']);
-    Route::resource('manage_users', 'ManageUsersController');
     Route::resource('reports', 'ReportsController');
 });
