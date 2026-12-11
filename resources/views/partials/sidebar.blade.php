@@ -36,6 +36,7 @@
                     <span class="title">Reports</span>
                 </a>
             </li>
+            @if(Auth::user()->isAdministrator())
             <li>
                         <a href="#">
                             <i class="fa fa-users"></i>
@@ -69,7 +70,7 @@
                                 </li>
                                 </ul>
                     </li>
-                                    
+            @endif
 
             <li>
                 <a href="#logout" onclick="$('#logout').submit();">
