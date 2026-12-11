@@ -34,7 +34,7 @@
                     @foreach($projects_time as $projects)
                         <tr>
                             <th>{{ $projects['name'] }}</th>
-                            <td>{{ gmdate("H:i:s", $projects['time']) }}</td>
+                            <td>{{ \App\Support\Duration::format($projects['time']) }}</td>
                         </tr>
                     @endforeach
                     </table>
@@ -48,7 +48,7 @@
                     @foreach($work_type_time as $work_type)
                         <tr>
                             <th>{{ $work_type['name'] }}</th>
-                            <td>{{ gmdate("H:i:s", $work_type['time']) }}</td>
+                            <td>{{ \App\Support\Duration::format($work_type['time']) }}</td>
                         </tr>
                     @endforeach
                     </table>
