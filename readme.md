@@ -1,9 +1,13 @@
 # LaraTime: Laravel 5.3 based system for freelancers to manage their work time
 
-It is a demo project for demonstrating what can be generated with [QuickAdminPanel](https://quickadminpanel.com) tool.
+It is a demo project for demonstrating what can be generated with [QuickAdminPanel]tool.
 LaraTime is all generated with __QuickAdmin__ except for custom code for __Reports__ functionality.
 
-![LaraTime screenshot](https://laraveldaily.com/wp-content/uploads/2018/11/laratime-demo.png)
+
+demo - https://youtu.be/1f9xvRfXPKI
+
+
+
 
 ## How to use
 
@@ -21,10 +25,3 @@ Basically, feel free to use and re-use any way you want.
 
 ---
 
-## More from our LaravelDaily Team
-
-- Read our [Daily Blog with Laravel Tutorials](https://laraveldaily.com)
-- FREE E-book: [50 Laravel Quick Tips (and counting)](https://laraveldaily.com/free-e-book-40-laravel-quick-tips-and-counting/)
-- Check out our adminpanel generator QuickAdminPanel: [Laravel version](https://quickadminpanel.com) and [Vue.js version](https://vue.quickadminpanel.com)
-- Subscribe to our [YouTube channel Laravel Business](https://www.youtube.com/channel/UCTuplgOBi6tJIlesIboymGA)
-- Enroll in our [Laravel Online Courses](https://laraveldaily.teachable.com/)

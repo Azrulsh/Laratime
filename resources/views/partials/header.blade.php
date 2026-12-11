@@ -15,7 +15,7 @@
          <div class="top-menu">
             <ul class="nav navbar-nav pull-right">
                 <li>
-                    <a href="https://quickadminpanel.com" target="_blank">Powered by QuickAdmin</a>
+                    <a href="#" target="_blank">Powered by </a>
                 </li>
             </ul>
         </div>
