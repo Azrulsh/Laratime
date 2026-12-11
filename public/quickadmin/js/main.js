@@ -36,41 +36,59 @@ $(document).ready(function () {
         $(this).dataTable(options);
     });
 
-    if (typeof window.route_mass_crud_entries_destroy != 'undefined') {
-        $('.datatable').siblings('.actions').html('<a href="' + window.route_mass_crud_entries_destroy + '" class="btn btn-xs btn-danger js-delete-selected" onclick="return confirm(\'Are you sure\');" style="margin-top:0.755em;margin-left: 20px;">Delete selected</a>');
+    if (typeof window.route_mass_crud_entries_destroy !== 'undefined') {
+        $('.datatable').siblings('.actions').append(
+            $('<button type="button" class="btn btn-xs btn-danger js-delete-selected">Delete selected</button>')
+                .css({marginTop: '0.755em', marginLeft: '20px'})
+        );
     }
 
-    $(document).on('click', '.js-delete-selected', function() {
+    $(document).on('click', '.js-delete-selected', function () {
+        var button = $(this);
+        var table = button.closest('.actions').siblings('.datatable').DataTable();
         var ids = [];
-
-        $(this).closest('.actions').siblings('.datatable').find('tbody tr.selected').each(function() {
+        $(table.rows({selected: true}).nodes()).each(function () {
             ids.push($(this).data('entry-id'));
         });
-
+        if (!ids.length) {
+            window.alert('Select at least one record.');
+            return;
+        }
+        if (!window.confirm('Delete the selected records?')) {
+            return;
+        }
+        button.prop('disabled', true);
         $.ajax({
             method: 'POST',
-            url: $(this).attr('href'),
-            data: {
-                _token: _token,
-                ids: ids
-            }
-        }).done(function() {
-            location.reload();
-        });
-
-        return false;
-    });
-
-    $(document).on('click', '.datatable #select-all', function() {
-        var selected = $(this).is(':checked');
-
-        $(this).closest('table.datatable').find('td:first-child').each(function() {
-            if (selected != $(this).closest('tr').hasClass('selected')) {
-                $(this).click();
-            }
+            url: window.route_mass_crud_entries_destroy,
+            headers: {'Accept': 'application/json'},
+            data: {_token: window._token, ids: ids}
+        }).done(function () {
+            window.location.reload();
+        }).fail(function (xhr) {
+            var payload = xhr.responseJSON || {};
+            var errors = payload.errors || payload;
+            var messages = [];
+            $.each(errors, function (key, value) {
+                if ($.isArray(value)) {
+                    messages = messages.concat(value);
+                }
+            });
+            window.alert(messages.length ? messages.join('\n') : 'Deletion failed. Refresh the page and check your permissions before trying again.');
+        }).always(function () {
+            button.prop('disabled', false);
         });
     });
 
+    $(document).on('click', '.datatable #select-all', function () {
+        var table = $(this).closest('table').DataTable();
+        var rows = table.rows({page: 'current', search: 'applied'});
+        if (this.checked) {
+            rows.select();
+        } else {
+            rows.deselect();
+        }
+    });
     $('.mass').click(function () {
         if ($(this).is(":checked")) {
             $('.single').each(function () {
