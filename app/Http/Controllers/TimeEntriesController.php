@@ -17,7 +17,7 @@ class TimeEntriesController extends Controller
      */
     public function index()
     {
-        $time_entries = TimeEntry::all();
+        $time_entries = TimeEntry::visibleTo(\Auth::user())->get();
 
         return view('time_entries.index', compact('time_entries'));
     }
@@ -30,7 +30,7 @@ class TimeEntriesController extends Controller
     public function create()
     {
         $relations = [
-            'projects' => \App\Project::get()->pluck('name', 'id')->prepend('Please select', ''),
+            'projects' => \App\Project::visibleTo(\Auth::user())->get()->pluck('name', 'id')->prepend('Please select', ''),
             'work_types' => \App\WorkType::get()->pluck('name', 'id')->prepend('Please select', ''),
         ];
 
@@ -45,7 +45,9 @@ class TimeEntriesController extends Controller
      */
     public function store(StoreTimeEntriesRequest $request)
     {
-        TimeEntry::create($request->all());
+        $record = new TimeEntry($request->only(['start_time', 'end_time', 'project_id', 'work_type_id']));
+        $record->user_id = \Auth::id();
+        $record->save();
 
         return redirect()->route('time_entries.index');
     }
@@ -59,11 +61,11 @@ class TimeEntriesController extends Controller
     public function edit($id)
     {
         $relations = [
-            'projects' => \App\Project::get()->pluck('name', 'id')->prepend('Please select', ''),
+            'projects' => \App\Project::visibleTo(\Auth::user())->get()->pluck('name', 'id')->prepend('Please select', ''),
             'work_types' => \App\WorkType::get()->pluck('name', 'id')->prepend('Please select', ''),
         ];
 
-        $time_entry = TimeEntry::findOrFail($id);
+        $time_entry = TimeEntry::visibleTo(\Auth::user())->findOrFail($id);
 
         return view('time_entries.edit', compact('time_entry') + $relations);
     }
@@ -77,7 +79,7 @@ class TimeEntriesController extends Controller
      */
     public function update(UpdateTimeEntriesRequest $request, $id)
     {
-        $time_entry = TimeEntry::findOrFail($id);
+        $time_entry = TimeEntry::visibleTo(\Auth::user())->findOrFail($id);
         $time_entry->update($request->all());
 
         return redirect()->route('time_entries.index');
@@ -92,12 +94,12 @@ class TimeEntriesController extends Controller
     public function show($id)
     {
         $relations = [
-            'projects' => \App\Project::get()->pluck('name', 'id')->prepend('Please select', ''),
+            'projects' => \App\Project::visibleTo(\Auth::user())->get()->pluck('name', 'id')->prepend('Please select', ''),
             'work_types' => \App\WorkType::get()->pluck('name', 'id')->prepend('Please select', ''),
 
         ];
 
-        $time_entry = TimeEntry::findOrFail($id);
+        $time_entry = TimeEntry::visibleTo(\Auth::user())->findOrFail($id);
         return view('time_entries.show', compact('time_entry') + $relations);
     }
 
@@ -109,7 +111,7 @@ class TimeEntriesController extends Controller
      */
     public function destroy($id)
     {
-        $time_entry = TimeEntry::findOrFail($id);
+        $time_entry = TimeEntry::visibleTo(\Auth::user())->findOrFail($id);
         $time_entry->delete();
 
         return redirect()->route('time_entries.index');
@@ -123,7 +125,7 @@ class TimeEntriesController extends Controller
     public function massDestroy(Request $request)
     {
         if ($request->input('ids')) {
-            $entries = TimeEntry::whereIn('id', $request->input('ids'))->get();
+            $entries = TimeEntry::visibleTo(\Auth::user())->whereIn('id', $request->input('ids'))->get();
 
             foreach ($entries as $entry) {
                 $entry->delete();

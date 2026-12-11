@@ -21,6 +21,11 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'remember_token', 'role_id'];
 
+    public function isAdministrator()
+    {
+        return (int) $this->role_id === 1 && $this->role()->whereNull('deleted_at')->exists();
+    }
+
     public static function boot()
     {
         parent::boot();

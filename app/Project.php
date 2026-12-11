@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 */
 class Project extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, \App\Models\Concerns\OwnedByUser;
 
     protected $fillable = ['name'];
 

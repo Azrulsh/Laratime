@@ -16,7 +16,7 @@ use Carbon\Carbon;
 */
 class TimeEntry extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, \App\Models\Concerns\OwnedByUser;
 
     protected $fillable = ['start_time', 'end_time', 'project_id', 'work_type_id'];
 

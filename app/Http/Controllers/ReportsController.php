@@ -12,12 +12,12 @@ class ReportsController extends Controller
         $from = Carbon::parse($r->query('from', Carbon::now()));
         $to   = Carbon::parse($r->query('to', Carbon::now()))->endOfDay();
 
-        $projects = TimeEntry::with('project')
+        $projects = TimeEntry::visibleTo(\Auth::user())->with('project')
             ->whereBetween('start_time', [$from, $to])
             ->get()
         ;
 
-        $work_types = TimeEntry::with('work_type')
+        $work_types = TimeEntry::visibleTo(\Auth::user())->with('work_type')
             ->whereBetween('start_time', [$from, $to])
             ->get()
         ;

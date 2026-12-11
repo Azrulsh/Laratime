@@ -17,7 +17,7 @@ class ProjectsController extends Controller
      */
     public function index()
     {
-        $projects = Project::all();
+        $projects = Project::visibleTo(\Auth::user())->get();
 
         return view('projects.index', compact('projects'));
     }
@@ -40,7 +40,9 @@ class ProjectsController extends Controller
      */
     public function store(StoreProjectsRequest $request)
     {
-        Project::create($request->all());
+        $record = new Project($request->only(['name']));
+        $record->user_id = \Auth::id();
+        $record->save();
 
         return redirect()->route('projects.index');
     }
@@ -53,7 +55,7 @@ class ProjectsController extends Controller
      */
     public function edit($id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::visibleTo(\Auth::user())->findOrFail($id);
 
         return view('projects.edit', compact('project'));
     }
@@ -67,7 +69,7 @@ class ProjectsController extends Controller
      */
     public function update(UpdateProjectsRequest $request, $id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::visibleTo(\Auth::user())->findOrFail($id);
         $project->update($request->all());
 
         return redirect()->route('projects.index');
@@ -81,7 +83,7 @@ class ProjectsController extends Controller
      */
     public function show($id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::visibleTo(\Auth::user())->findOrFail($id);
 
         return view('projects.show', compact('project'));
     }
@@ -94,7 +96,7 @@ class ProjectsController extends Controller
      */
     public function destroy($id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::visibleTo(\Auth::user())->findOrFail($id);
         $project->delete();
 
         return redirect()->route('projects.index');
@@ -108,7 +110,7 @@ class ProjectsController extends Controller
     public function massDestroy(Request $request)
     {
         if ($request->input('ids')) {
-            $entries = Project::whereIn('id', $request->input('ids'))->get();
+            $entries = Project::visibleTo(\Auth::user())->whereIn('id', $request->input('ids'))->get();
 
             foreach ($entries as $entry) {
                 $entry->delete();
