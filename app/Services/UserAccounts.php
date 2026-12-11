@@ -28,6 +28,9 @@ class UserAccounts
         DB::transaction(function () use ($ids, $actorId) {
             $administrators = User::where('role_id', 1)->lockForUpdate()->get();
             $users = User::whereIn('id', $ids)->lockForUpdate()->get();
+            if ($users->count() !== count($ids)) {
+                abort(404, 'One or more selected records are unavailable. Nothing was deleted.');
+            }
             if ($users->contains('id', $actorId)) {
                 $this->reject('You cannot delete your own account.');
             }

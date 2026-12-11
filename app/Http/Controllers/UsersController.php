@@ -120,10 +120,10 @@ class UsersController extends Controller
      *
      * @param Request $request
      */
-    public function massDestroy(Request $request)
+    public function massDestroy(\App\Http\Requests\MassDestroyRequest $request)
     {
-        if ($request->input('ids')) {
-            app(\App\Services\UserAccounts::class)->delete($request->input('ids'), \Auth::id());
-        }
+        app(\App\Services\UserAccounts::class)->delete($request->input('ids'), $request->user()->id);
+
+        return response()->json(null, 204);
     }
 }

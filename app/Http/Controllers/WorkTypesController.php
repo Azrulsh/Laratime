@@ -105,15 +105,10 @@ class WorkTypesController extends Controller
      *
      * @param Request $request
      */
-    public function massDestroy(Request $request)
+    public function massDestroy(\App\Http\Requests\MassDestroyRequest $request)
     {
-        if ($request->input('ids')) {
-            $entries = WorkType::whereIn('id', $request->input('ids'))->get();
+        app(\App\Services\BulkDelete::class)->delete(\App\WorkType::class, $request->input('ids'), $request->user());
 
-            foreach ($entries as $entry) {
-                $entry->delete();
-            }
-        }
+        return response()->json(null, 204);
     }
-
 }

@@ -108,10 +108,10 @@ class RolesController extends Controller
      *
      * @param Request $request
      */
-    public function massDestroy(Request $request)
+    public function massDestroy(\App\Http\Requests\MassDestroyRequest $request)
     {
-        if ($request->input('ids')) {
-            app(\App\Services\RoleManagement::class)->delete($request->input('ids'));
-        }
+        app(\App\Services\RoleManagement::class)->delete($request->input('ids'));
+
+        return response()->json(null, 204);
     }
 }
