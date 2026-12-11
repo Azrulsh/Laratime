@@ -23,12 +23,12 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('roles_mass_destroy', ['uses' => 'RolesController@massDestroy', 'as' => 'roles.mass_destroy']);
     Route::resource('users', 'UsersController');
     Route::post('users_mass_destroy', ['uses' => 'UsersController@massDestroy', 'as' => 'users.mass_destroy']);
-    Route::resource('user_actions', 'UserActionsController');
+    Route::resource('user_actions', 'UserActionsController', ['only' => ['index']]);
     Route::resource('projects', 'ProjectsController');
     Route::post('projects_mass_destroy', ['uses' => 'ProjectsController@massDestroy', 'as' => 'projects.mass_destroy']);
     Route::resource('work_types', 'WorkTypesController');
     Route::post('work_types_mass_destroy', ['uses' => 'WorkTypesController@massDestroy', 'as' => 'work_types.mass_destroy']);
     Route::resource('time_entries', 'TimeEntriesController');
     Route::post('time_entries_mass_destroy', ['uses' => 'TimeEntriesController@massDestroy', 'as' => 'time_entries.mass_destroy']);
-    Route::resource('reports', 'ReportsController');
+    Route::resource('reports', 'ReportsController', ['only' => ['index']]);
 });
