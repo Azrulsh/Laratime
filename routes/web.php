@@ -8,8 +8,7 @@ $this->get('login', 'Auth\LoginController@showLoginForm')->name('auth.login');
 $this->post('login', 'Auth\LoginController@login')->name('auth.login');
 $this->post('logout', 'Auth\LoginController@logout')->name('auth.logout');
 
-// Registration Routes...
-$this->post('register', 'Auth\RegisterController@register')->name('auth.register');
+// Accounts are provisioned by administrators; public registration is disabled.
 
 // Password Reset Routes...
 $this->get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('auth.password.reset');
