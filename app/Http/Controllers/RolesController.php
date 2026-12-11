@@ -20,7 +20,7 @@ class RolesController extends Controller
      */
     public function index()
     {
-        $roles = Role::all();
+        $roles = Role::orderBy('id', 'desc')->paginate(50);
 
         return view('roles.index', compact('roles'));
     }

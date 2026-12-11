@@ -13,7 +13,7 @@
         </div>
 
         <div class="panel-body">
-            <table class="table table-bordered table-striped {{ count($time_entries) > 0 ? 'datatable' : '' }} dt-select">
+            <table data-server-paginated="true" class="table table-bordered table-striped {{ count($time_entries) > 0 ? 'datatable' : '' }} dt-select">
                 <thead>
                     <tr>
                         <th style="text-align:center;"><input type="checkbox" id="select-all" /></th>
@@ -50,6 +50,7 @@
                     @endif
                 </tbody>
             </table>
+            {{ $time_entries->appends(Request::except('page'))->links() }}
         </div>
     </div>
 @stop

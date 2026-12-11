@@ -10,6 +10,10 @@ $(document).ready(function () {
     $('.datatable').each(function() {
         var options = {
             retrieve: true,
+            paging: !$(this).data('server-paginated'),
+            searching: !$(this).data('server-paginated'),
+            ordering: !$(this).data('server-paginated'),
+            info: !$(this).data('server-paginated'),
             dom: 'frtip<"actions">',
             columnDefs: [],
             "iDisplayLength": 100,

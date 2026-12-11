@@ -17,7 +17,7 @@ class WorkTypesController extends Controller
      */
     public function index()
     {
-        $work_types = WorkType::all();
+        $work_types = WorkType::orderBy('id', 'desc')->paginate(50);
 
         return view('work_types.index', compact('work_types'));
     }

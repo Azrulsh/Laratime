@@ -8,7 +8,7 @@
         </div>
 
         <div class="panel-body">
-            <table class="table table-bordered table-striped {{ count($user_actions) > 0 ? 'datatable' : '' }} ">
+            <table data-server-paginated="true" class="table table-bordered table-striped {{ count($user_actions) > 0 ? 'datatable' : '' }} ">
                 <thead>
                     <tr>
                         <th>User</th>
@@ -35,6 +35,7 @@
                     @endif
                 </tbody>
             </table>
+            {{ $user_actions->appends(Request::except('page'))->links() }}
         </div>
     </div>
 @stop

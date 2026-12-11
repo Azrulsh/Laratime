@@ -22,7 +22,7 @@ class UserActionsController extends Controller
      */
     public function index()
     {
-        $user_actions = UserAction::all();
+        $user_actions = UserAction::with('user')->orderBy('id', 'desc')->paginate(50);
 
         return view('user_actions.index', compact('user_actions'));
     }

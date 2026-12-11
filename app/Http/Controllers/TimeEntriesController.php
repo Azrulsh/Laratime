@@ -17,7 +17,7 @@ class TimeEntriesController extends Controller
      */
     public function index()
     {
-        $time_entries = TimeEntry::visibleTo(\Auth::user())->get();
+        $time_entries = TimeEntry::visibleTo(\Auth::user())->with(['project', 'work_type'])->orderBy('id', 'desc')->paginate(50);
 
         return view('time_entries.index', compact('time_entries'));
     }

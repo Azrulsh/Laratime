@@ -17,7 +17,7 @@ class ProjectsController extends Controller
      */
     public function index()
     {
-        $projects = Project::visibleTo(\Auth::user())->get();
+        $projects = Project::visibleTo(\Auth::user())->orderBy('id', 'desc')->paginate(50);
 
         return view('projects.index', compact('projects'));
     }
