@@ -24,8 +24,8 @@ class StoreUsersRequest extends FormRequest
     {
         return [
             'password' => 'required|string|min:8|max:72',
-            'name'    => 'required',
-            'email'   => 'required|email|unique:users,email',
+            'name'    => 'bail|required|string|max:255',
+            'email'   => 'bail|required|string|email|max:255|unique:users,email',
             'role_id' => 'bail|required|integer|exists:roles,id,deleted_at,NULL',
         ];
     }

@@ -23,7 +23,7 @@ class UpdateRolesRequest extends FormRequest
     public function rules()
     {
         return [
-            'title' => 'required',
+            'title' => 'bail|required|string|max:255',
         ];
     }
 }

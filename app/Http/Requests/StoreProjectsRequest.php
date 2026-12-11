@@ -23,7 +23,7 @@ class StoreProjectsRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required',
+            'name' => 'bail|required|string|max:255',
         ];
     }
 }
