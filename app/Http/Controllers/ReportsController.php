@@ -9,7 +9,7 @@ class ReportsController extends Controller
 {
     public function index(Request $r)
     {
-        $from = Carbon::parse($r->query('from', Carbon::now()));
+        $from = Carbon::parse($r->query('from', Carbon::now()))->startOfDay();
         $to   = Carbon::parse($r->query('to', Carbon::now()))->endOfDay();
 
         $projects = TimeEntry::visibleTo(\Auth::user())->with('project')
