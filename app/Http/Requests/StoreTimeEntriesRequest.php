@@ -26,7 +26,7 @@ class StoreTimeEntriesRequest extends FormRequest
             'project_id' => 'required|exists:projects,id,deleted_at,NULL'.($this->user()->isAdministrator() ? '' : ',user_id,'.$this->user()->id),
             'work_type_id' => 'required',
             'start_time'   => 'required',
-            'end_time'     => 'required',
+            'end_time'     => 'required|after:start_time',
         ];
     }
 }
