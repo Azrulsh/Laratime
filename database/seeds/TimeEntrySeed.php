@@ -1,24 +1,33 @@
 <?php
 
 use Illuminate\Database\Seeder;
+use Carbon\Carbon;
 
 class TimeEntrySeed extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
-        $items = [
-
-            ['id' => 1, 'project_id' => 1, 'work_type_id' => 2, 'start_time' => '2016-11-01 08:00:00', 'end_time' => '2016-11-01 11:30:00'],
-            ['id' => 2, 'project_id' => 1, 'work_type_id' => 3, 'start_time' => '2016-11-01 01:14:00', 'end_time' => '2016-11-01 01:50:00']
+        $owner = \App\User::where('email', env('SEED_ADMIN_EMAIL', 'admin@admin.com'))->firstOrFail();
+        $project = \App\Project::where('name', 'QuickAdminPanel')->where('user_id', $owner->id)->firstOrFail();
+        $samples = [
+            ['New features', '2016-11-01 08:00:00', '2016-11-01 11:30:00'],
+            ['Support', '2016-11-01 01:14:00', '2016-11-01 01:50:00'],
         ];
-
-        foreach ($items as $item) {
-            \App\TimeEntry::create($item);
+        foreach ($samples as $sample) {
+            list($type, $start, $end) = $sample;
+            $workType = \App\WorkType::where('name', $type)->firstOrFail();
+            $attributes = ['user_id' => $owner->id, 'project_id' => $project->id, 'work_type_id' => $workType->id];
+            if (\App\TimeEntry::where($attributes)->where('start_time', $start)->where('end_time', $end)->exists()) {
+                continue;
+            }
+            $entry = new \App\TimeEntry([
+                'project_id' => $project->id,
+                'work_type_id' => $workType->id,
+                'start_time' => Carbon::parse($start)->format(config('app.date_format').' H:i:s'),
+                'end_time' => Carbon::parse($end)->format(config('app.date_format').' H:i:s'),
+            ]);
+            $entry->user_id = $owner->id;
+            $entry->save();
         }
     }
 }

@@ -21,7 +21,10 @@ class ProjectSeed extends Seeder
         ];
 
         foreach ($items as $item) {
-            \App\Project::create($item);
+            \App\Project::unguarded(function () use ($item) {
+                $item['user_id'] = \App\User::where('email', env('SEED_ADMIN_EMAIL', 'admin@admin.com'))->firstOrFail()->id;
+                \App\Project::firstOrCreate($item);
+            });
         }
     }
 }

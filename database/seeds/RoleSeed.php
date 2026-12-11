@@ -4,20 +4,17 @@ use Illuminate\Database\Seeder;
 
 class RoleSeed extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
-        $items = [
-            ['title' => 'Administrator (can create other users)'],
-            ['title' => 'Simple user'],
-        ];
-
-        foreach ($items as $item) {
-            \App\Role::create($item);
+        $admin = \App\Role::withTrashed()->find(1);
+        if ($admin && $admin->trashed()) {
+            throw new RuntimeException('Restore the administrator role explicitly before seeding.');
         }
+        if (!$admin) {
+            \App\Role::unguarded(function () {
+                \App\Role::create(['id' => 1, 'title' => 'Administrator (can create other users)']);
+            });
+        }
+        \App\Role::firstOrCreate(['title' => 'Simple user']);
     }
 }

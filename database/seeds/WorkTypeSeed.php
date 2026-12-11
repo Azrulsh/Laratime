@@ -20,7 +20,7 @@ class WorkTypeSeed extends Seeder
         ];
 
         foreach ($items as $item) {
-            \App\WorkType::create($item);
+            \App\WorkType::firstOrCreate($item);
         }
     }
 }
