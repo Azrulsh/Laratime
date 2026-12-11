@@ -23,6 +23,7 @@ class StoreUsersRequest extends FormRequest
     public function rules()
     {
         return [
+            'password' => 'required|string|min:8|max:72',
             'name'    => 'required',
             'email'   => 'required|email|unique:users,email',
             'role_id' => 'required',

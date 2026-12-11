@@ -23,6 +23,7 @@ class UpdateUsersRequest extends FormRequest
     public function rules()
     {
         return [
+            'password' => 'sometimes|nullable|string|min:8|max:72',
             'name'    => 'required',
             'email'   => 'required|email|unique:users,email,'.$this->route('user'),
             'role_id' => 'required',
