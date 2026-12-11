@@ -25,8 +25,8 @@ class UpdateTimeEntriesRequest extends FormRequest
         return [
             'project_id' => 'required|exists:projects,id,deleted_at,NULL'.($this->user()->isAdministrator() ? '' : ',user_id,'.$this->user()->id),
             'work_type_id' => 'required',
-            'start_time'   => 'required',
-            'end_time'     => 'required|after:start_time',
+            'start_time'   => 'bail|required|date_format:'.config('app.date_format').' H:i:s',
+            'end_time'     => 'bail|required|date_format:'.config('app.date_format').' H:i:s|after:start_time',
         ];
     }
 }
