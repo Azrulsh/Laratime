@@ -26,7 +26,7 @@ class StoreUsersRequest extends FormRequest
             'password' => 'required|string|min:8|max:72',
             'name'    => 'required',
             'email'   => 'required|email|unique:users,email',
-            'role_id' => 'required',
+            'role_id' => 'bail|required|integer|exists:roles,id,deleted_at,NULL',
         ];
     }
 }

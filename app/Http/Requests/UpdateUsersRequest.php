@@ -26,7 +26,7 @@ class UpdateUsersRequest extends FormRequest
             'password' => 'sometimes|nullable|string|min:8|max:72',
             'name'    => 'required',
             'email'   => 'required|email|unique:users,email,'.$this->route('user'),
-            'role_id' => 'required',
+            'role_id' => 'bail|required|integer|exists:roles,id,deleted_at,NULL',
         ];
     }
 }
