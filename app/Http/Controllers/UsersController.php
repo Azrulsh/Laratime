@@ -11,12 +11,7 @@ class UsersController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(function ($request, $next) {
-            if (\Auth::user()->role_id != 1) {
-                return abort(404);
-            }
-            return $next($request);
-        });
+        $this->middleware('admin');
     }
 
     /**

@@ -11,12 +11,7 @@ class RolesController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(function ($request, $next) {
-            if (\Auth::user()->role_id != 1) {
-                return abort(404);
-            }
-            return $next($request);
-        });
+        $this->middleware('admin');
     }
     /**
      * Display a listing of Role.
@@ -102,8 +97,8 @@ class RolesController extends Controller
      */
     public function destroy($id)
     {
-        $role = Role::findOrFail($id);
-        $role->delete();
+        Role::findOrFail($id);
+        app(\App\Services\RoleManagement::class)->delete([$id]);
 
         return redirect()->route('roles.index');
     }
@@ -116,11 +111,7 @@ class RolesController extends Controller
     public function massDestroy(Request $request)
     {
         if ($request->input('ids')) {
-            $entries = Role::whereIn('id', $request->input('ids'))->get();
-
-            foreach ($entries as $entry) {
-                $entry->delete();
-            }
+            app(\App\Services\RoleManagement::class)->delete($request->input('ids'));
         }
     }
 }
