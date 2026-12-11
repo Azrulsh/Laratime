@@ -9,6 +9,11 @@ use App\Http\Requests\UpdateUserActionsRequest;
 
 class UserActionsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('admin');
+    }
+
 
     /**
      * Display a listing of UserAction.
