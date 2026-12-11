@@ -84,8 +84,7 @@ class UsersController extends Controller
      */
     public function update(UpdateUsersRequest $request, $id)
     {
-        $user = User::findOrFail($id);
-        $user->update($request->all());
+        app(\App\Services\UserAccounts::class)->update($id, $request->only(['name', 'email', 'password', 'role_id']));
 
         return redirect()->route('users.index');
     }
@@ -115,8 +114,8 @@ class UsersController extends Controller
      */
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
-        $user->delete();
+        User::findOrFail($id);
+        app(\App\Services\UserAccounts::class)->delete([$id], \Auth::id());
 
         return redirect()->route('users.index');
     }
@@ -129,11 +128,7 @@ class UsersController extends Controller
     public function massDestroy(Request $request)
     {
         if ($request->input('ids')) {
-            $entries = User::whereIn('id', $request->input('ids'))->get();
-
-            foreach ($entries as $entry) {
-                $entry->delete();
-            }
+            app(\App\Services\UserAccounts::class)->delete($request->input('ids'), \Auth::id());
         }
     }
 }
